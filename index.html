@@ -415,8 +415,8 @@ body.auth-locked>header,body.auth-locked>.wrap{display:none!important}
   <form id="schoolRegisterForm" class="hidden">
    <div class="auth-field"><label for="regSchoolName">Official school name</label><input id="regSchoolName" required maxlength="120" autocomplete="organization"></div>
    <div class="auth-field"><label for="regSchoolCode">School registration / institution number</label><input id="regSchoolCode" required maxlength="60"></div>
-   <div class="auth-field"><label for="regCounty">County</label><input id="regCounty" required maxlength="80"></div>
-   <div class="auth-field"><label for="regSubCounty">Sub-county</label><input id="regSubCounty" required maxlength="80"></div>
+   <div class="auth-field"><label for="regCounty">County</label><select id="regCounty" required><option value="">Select county</option></select></div>
+   <div class="auth-field"><label for="regSubCounty">Sub-county</label><select id="regSubCounty" required disabled><option value="">First select a county</option></select></div>
    <div class="auth-field"><label for="regAdminName">Administrator full name</label><input id="regAdminName" required maxlength="100" autocomplete="name"></div>
    <div class="auth-field"><label for="regEmail">Administrator email (login username)</label><input id="regEmail" type="email" required autocomplete="email"></div>
    <div class="auth-field"><label for="regPhone">Contact telephone</label><input id="regPhone" type="tel" required maxlength="30" autocomplete="tel"></div>
@@ -2302,6 +2302,9 @@ const registerForm=document.getElementById('schoolRegisterForm');
 const pendingActions=document.getElementById('pendingActions');
 let firebaseAuth=null, firestore=null, currentUser=null, schoolUnsubscribe=null;
 let lastPaymentState=null;
+// Prevent the auth-state workspace switch from reloading the page while a new
+// school's Firestore profile is still being created.
+let registrationInProgress=false;
 
 function setSchoolWorkspace(school,user,paymentApproved){
   window.__rasmSchoolApproved=!!user?.uid;
@@ -2409,6 +2412,27 @@ try{
  document.getElementById('showLogin').addEventListener('click',showLogin);
  document.getElementById('showRegister').addEventListener('click',showRegister);
 
+
+// Kenya county and sub-county selectors. Sub-county names follow the KNBS 2019
+// Kenya Population and Housing Census administrative listing.
+const KENYA_SUBCOUNTIES = {"Mombasa":"Changamwe|Jomvu|Kisauni|Likoni|Mvita|Nyali","Kwale":"Kinango|Lunga Lunga|Matuga|Msambweni|Samburu","Kilifi":"Chonyi|Ganze|Kaloleni|Kauma|Kilifi North|Kilifi South|Magarini|Malindi|Rabai","Tana River":"Tana Delta|Tana North|Tana River","Lamu":"Lamu East|Lamu West","Taita Taveta":"Mwatate|Taita|Taveta|Voi","Garissa":"Balambala|Dadaab|Fafi|Garissa|Hulugho|Ijara|Lagdera","Wajir":"Buna|Eldas|Habaswein|Tarbaj|Wajir East|Wajir North|Wajir South|Wajir West","Mandera":"Mandera West|Banisa|Kotulo|Lafey|Mandera Central|Mandera East|Mandera North","Marsabit":"Loyangalani|Marsabit Central|Marsabit North|Marsabit South|Moyale|North Horr|Sololo","Isiolo":"Garbatulla|Isiolo|Merti","Meru":"Buuri East|Buuri West|Igembe Central|Igembe North|Igembe South|Imenti North|Imenti South|Meru Central|Tigania Central|Tigania East|Tigania West","Tharaka-Nithi":"Igambang’ombe|Maara|Meru South|Tharaka North|Tharaka South","Embu":"Embu East|Embu North|Embu West|Mbeere South|Mbeere North","Kitui":"Ikutha|Katulani|Kisasi|Kitui Central|Kitui West|Kyuso|Lower Yatta|Matinyani|Migwani|Mumoni|Mutitu|Mutitu North|Mutomo|Mwingi Central|Mwingi East|Nzambani|Thagicu|Tseikuru","Machakos":"Athi River|Kalama|Kangundo|Kathiani|Machakos|Masinga|Matungulu|Mwala|Yatta","Makueni":"Kathonzweni|Kibwezi|Kilungu|Makindu|Makueni|Mbooni East|Mbooni West|Mukaa|Nzaui","Nyandarua":"Kinangop|Nyandarua South|Mirangine|Kipipiri|Nyandarua Central|Nyandarua West|Nyandarua North","Nyeri":"Tetu|Kieni East|Kieni West|Mathira East|Mathira West|Nyeri South|Mukurwe-ini|Nyeri Central","Kirinyaga":"Kirinyaga Central|Kirinyaga East|Kirinyaga West|Mwea East|Mwea West","Murang'a":"Murang'a East|Kangema|Mathioya|Kahuro|Murang'a South|Gatanga|Kigumo|Kandara","Kiambu":"Gatundu North|Gatundu South|Githunguri|Juja|Kabete|Kiambaa|Kiambu|Kikuyu|Lari|Limuru|Ruiru|Thika East|Thika West","Turkana":"Kibish|Loima|Turkana Central|Turkana East|Turkana North|Turkana South|Turkana West","West Pokot":"Kipkomo|Pokot Central|Pokot North|Pokot South|West Pokot","Samburu":"Samburu Central|Samburu East|Samburu North","Trans Nzoia":"Trans Nzoia West|Trans Nzoia East|Kwanza|Endebess|Kiminini","Uasin Gishu":"Ainabkoi|Kapseret|Kesses|Moiben|Soy|Turbo","Elgeyo-Marakwet":"Keiyo North|Keiyo South|Marakwet East|Marakwet West","Nandi":"Chesumei|Nandi Central|Nandi East|Nandi North|Nandi South|Tinderet","Baringo":"Baringo Central|Baringo North|East Pokot|Koibatek|Marigat|Mogotio|Tiaty East|Lake Baringo","Laikipia":"Laikipia Central|Laikipia East|Laikipia North|Laikipia West|Nyahururu","Nakuru":"Gilgil|Kuresoi North|Kuresoi South|Molo|Naivasha|Nakuru East|Nakuru North|Nakuru West|Njoro|Rongai|Subukia","Narok":"Narok East|Narok North|Narok South|Narok West|Trans Mara East|Trans Mara West","Kajiado":"Isinya|Kajiado Central|Kajiado North|Kajiado West|Loitokitok|Mashuuru","Kericho":"Belgut|Bureti|Kericho East|Kipkelion|Londiani|Soin Sigowet","Bomet":"Bomet East|Chepalungu|Konoin|Sotik|Bomet Central","Kakamega":"Butere|Kakamega Central|Kakamega East|Kakamega North|Kakamega South|Khwisero|Likuyani|Lugari|Matete|Matungu|Mumias East|Mumias West|Navakholo","Vihiga":"Emuhaya|Vihiga|Sabatia|Luanda|Hamisi","Bungoma":"Bumula|Bungoma Central|Bungoma East|Bungoma North|Bungoma South|Cheptais|Kimilili|Bungoma West|Tongaren|Webuye West|Mt Elgon Forest","Busia":"Bunyala|Busia|Butula|Nambale|Samia|Teso North|Teso South","Siaya":"Siaya|Gem|Ugenya|Ugunja|Bondo|Rarieda","Kisumu":"Kisumu East|Kisumu Central|Kisumu West|Seme|Muhoroni|Nyando|Nyakach","Homa Bay":"Homa Bay|Ndhiwa|Rachuonyo North|Rachuonyo East|Rachuonyo South|Rangwe|Suba North|Suba South","Migori":"Awendo|Kuria East|Kuria West|Nyatike|Rongo|Suna East|Suna West|Uriri","Kisii":"Etago|Gucha|Gucha South|Kenyenya|Kisii Central|Kisii South|Kitutu Central|Marani|Masaba South|Nyamache|Sameta","Nyamira":"Borabu|Manga|Masaba North|Nyamira North|Nyamira South","Nairobi City":"Dagoretti|Embakasi|Kamukunji|Kasarani|Kibra|Lang'ata|Makadara|Mathare|Njiru|Starehe|Westlands"};
+const countySelect = document.getElementById('regCounty');
+const subCountySelect = document.getElementById('regSubCounty');
+Object.keys(KENYA_SUBCOUNTIES).sort((a,b)=>a.localeCompare(b)).forEach(county=>{
+  const option=document.createElement('option');
+  option.value=county; option.textContent=county; countySelect.appendChild(option);
+});
+countySelect.addEventListener('change',()=>{
+  const county=countySelect.value;
+  subCountySelect.innerHTML='<option value="">Select sub-county</option>';
+  subCountySelect.disabled=!county;
+  if(!county){subCountySelect.innerHTML='<option value="">First select a county</option>';return;}
+  String(KENYA_SUBCOUNTIES[county]||'').split('|').map(name=>name.trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b)).forEach(name=>{
+    const option=document.createElement('option');
+    option.value=name; option.textContent=name; subCountySelect.appendChild(option);
+  });
+});
+
  registerForm.addEventListener('submit',async e=>{
   e.preventDefault();clearMessage();
   const schoolName=document.getElementById('regSchoolName').value.trim();
@@ -2422,23 +2446,38 @@ try{
   if(password!==document.getElementById('regPasswordConfirm').value){showMessage('The passwords do not match.','error');return;}
   if(!schoolName||!schoolCode||!county||!subCounty||!adminName||!email||!phone){showMessage('Complete all school registration fields.','error');return;}
   setBusy(true);
+  registrationInProgress=true;
   let createdUser=null,schoolProfileCreated=false;
   try{
-   const cred=await createUserWithEmailAndPassword(firebaseAuth,email,password);createdUser=cred.user;
-   await setDoc(doc(firestore,'schools',cred.user.uid),{
+   // If this login was created by an earlier interrupted registration, reuse
+   // that same signed-in account instead of trying to create a duplicate login.
+   const signedInUser=firebaseAuth.currentUser;
+   if(signedInUser&&String(signedInUser.email||'').toLowerCase()===email){
+    createdUser=signedInUser;
+   }else{
+    const cred=await createUserWithEmailAndPassword(firebaseAuth,email,password);
+    createdUser=cred.user;
+   }
+   await setDoc(doc(firestore,'schools',createdUser.uid),{
     schoolName,schoolCode,county,subCounty,adminName,email,phone,
     status:'pending',plan:'pending',paymentStatus:'pending',
     paymentUpdatedAt:serverTimestamp(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),
     registrationSource:'rasm360_timetable_pro'
    });
-   schoolProfileCreated=true;currentUser=cred.user;
-   try{await sendEmailVerification(cred.user);showMessage('Your school registration has been submitted. A verification email was sent to '+email+'. Verify it, then sign in.','pending');}
-   catch(mailErr){console.error('Verification email could not be sent:',mailErr);showMessage('Your school profile was created, but the verification email could not be sent. Use Sign in, then choose Resend verification. Details: '+friendlyError(mailErr),'error');}
+   schoolProfileCreated=true;currentUser=createdUser;
+   if(!createdUser.emailVerified){
+    try{await sendEmailVerification(createdUser);showMessage('Your school registration has been submitted. A verification email was sent to '+email+'. Verify it, then sign in.','pending');}
+    catch(mailErr){console.error('Verification email could not be sent:',mailErr);showMessage('Your school profile was created, but the verification email could not be sent. Use Sign in, then choose Resend verification. Details: '+friendlyError(mailErr),'error');}
+   }else{showMessage('Your school registration record has now been saved. Opening your school workspace…','pending');}
    loginForm.classList.add('hidden');registerForm.classList.add('hidden');pendingActions.classList.remove('hidden');
+   // The school document now exists. Switch the browser's local-data scope only
+   // after the Firestore write has completed, then reload into that school scope.
+   localStorage.setItem('rasm360_active_scope',createdUser.uid);
+   setTimeout(()=>window.location.reload(),700);
   }catch(err){
    if(createdUser&&!schoolProfileCreated){try{await deleteUser(createdUser);createdUser=null;}catch(rollbackErr){console.error('Auth rollback failed after school profile creation error:',rollbackErr);showMessage('The login account was created but its school profile could not be saved, and automatic rollback failed. Do not register again with another email. Sign in with this account and contact support to complete the school profile. Original error: '+friendlyError(err),'error');return;}}
    showMessage(friendlyError(err),'error');
-  }finally{setBusy(false);}
+  }finally{registrationInProgress=false;setBusy(false);}
  });
 
  loginForm.addEventListener('submit',async e=>{
@@ -2466,8 +2505,17 @@ try{
   try{
    const snap=await getDoc(doc(firestore,'schools',user.uid));
    if(!snap.exists()){
-    loginForm.classList.add('hidden');registerForm.classList.add('hidden');pendingActions.classList.remove('hidden');
-    showMessage('Your login exists, but no school registration record was found. Please contact the platform administrator.','error');return;
+    // Offer completion of the missing school profile using this same verified
+    // login. The registration submit handler detects and reuses currentUser.
+    loginForm.classList.add('hidden');pendingActions.classList.add('hidden');
+    registerForm.classList.remove('hidden');
+    document.getElementById('showRegister').classList.add('active');
+    document.getElementById('showLogin').classList.remove('active');
+    const emailField=document.getElementById('regEmail');
+    emailField.value=user.email||'';
+    emailField.readOnly=true;
+    showMessage('Your login is valid, but the school profile was not saved during the earlier registration attempt. Complete the school details below to finish registration using this same login.','error');
+    return;
    }
    const school=snap.data()||{};
    const accountStatus=String(school.status||'').toLowerCase();
@@ -2498,7 +2546,13 @@ try{
  const logout=document.getElementById('schoolLogoutBtn');if(logout)logout.addEventListener('click',doSignOut);
  onAuthStateChanged(firebaseAuth,async user=>{
   const desiredScope=user?.uid||'guest';
-  if((localStorage.getItem('rasm360_active_scope')||'guest')!==desiredScope){localStorage.setItem('rasm360_active_scope',desiredScope);location.reload();return;}
+  if((localStorage.getItem('rasm360_active_scope')||'guest')!==desiredScope){
+   localStorage.setItem('rasm360_active_scope',desiredScope);
+   // During registration, do not interrupt the async Firestore school-profile
+   // write. The registration handler reloads after that write succeeds.
+   if(!registrationInProgress)location.reload();
+   return;
+  }
   window.__rasmStorageScope=desiredScope;
   if(!user){
    stopSchoolListener();lastPaymentState=null;currentUser=null;
