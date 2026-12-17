@@ -636,11 +636,34 @@ header{margin:0!important}
 .workspace>header{background:var(--rasm-dashboard-bg,#f4f7fb);transition:background-color .18s ease}
 @media(max-width:680px){.sidebar-account-actions{grid-column:1/-1}.sidebar-theme-controls{max-width:320px}}
 
+
+/* School logo in the far-right corner of the dashboard header only. */
+.dashboard-top-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.dashboard-header-title{min-width:0}
+.dashboard-header-identity{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-left:auto;min-width:0}
+.dashboard-school-logo{display:block;width:64px;height:64px;max-width:64px;object-fit:contain;padding:4px;border-radius:9px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.55);flex:0 0 64px}
+.dashboard-school-logo[hidden]{display:none!important}
+@media(max-width:600px){.dashboard-top-header{align-items:flex-start}.dashboard-header-identity{gap:7px}.dashboard-school-logo{width:48px;height:48px;max-width:48px;flex-basis:48px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#062b59">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RASM 360">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body class="auth-locked">
+<button id="rasmInstallAppBtn" type="button" aria-label="Install RASM 360 as an app" hidden>⬇ Install RASM 360</button>
+<div id="rasmInstallHelp" role="dialog" aria-modal="true" aria-labelledby="rasmInstallHelpTitle" hidden>
+  <div class="rasm-install-card"><button type="button" id="rasmInstallHelpClose" aria-label="Close" class="rasm-install-close">×</button><h2 id="rasmInstallHelpTitle">Add RASM 360 to your device</h2><p id="rasmInstallHelpText">Use your browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.</p><p class="rasm-install-note">For security, installation is available when this site is hosted over HTTPS (or localhost).</p></div>
+</div>
+<style>
+#rasmInstallAppBtn{position:fixed;right:18px;bottom:18px;z-index:9998;border:0;border-radius:999px;padding:12px 18px;background:#062b59;color:#fff;font-weight:800;box-shadow:0 5px 22px rgba(0,0,0,.24);cursor:pointer}#rasmInstallAppBtn[hidden],#rasmInstallHelp[hidden]{display:none!important}#rasmInstallHelp{position:fixed;inset:0;z-index:9999;background:rgba(8,24,45,.58);display:grid;place-items:center;padding:18px}.rasm-install-card{position:relative;width:min(440px,100%);background:#fff;color:#17365f;border-radius:16px;padding:26px;box-shadow:0 18px 55px rgba(0,0,0,.3)}.rasm-install-card h2{margin:0 30px 12px 0}.rasm-install-close{position:absolute;right:12px;top:10px;background:#e8eef7;color:#17365f;font-size:22px;padding:3px 10px}.rasm-install-note{font-size:12px;color:#61738b;margin-bottom:0}@media(max-width:600px){#rasmInstallAppBtn{right:12px;bottom:12px;padding:11px 14px;font-size:13px}}
+</style>
+
 <div aria-live="polite" id="schoolAuthGate">
 <div class="auth-card">
 <h1>RASM 360 TIMETABLE PRO</h1>
@@ -669,7 +692,7 @@ header{margin:0!important}
 </div>
 <div class="auth-footer">RASM 360 · Secure school access</div>
 </div>
-<header><div><h1>RASM 360 PRO TIMETABLE GENERATOR</h1><p>Intelligent school scheduling platform</p></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><strong id="schoolAccountLabel">Approved school</strong></div></header>
+<header class="dashboard-top-header"><div class="dashboard-header-title"><h1>RASM 360 PRO TIMETABLE GENERATOR</h1><p>Intelligent school scheduling platform</p></div><div class="dashboard-header-identity"><strong id="schoolAccountLabel">Approved school</strong><img id="dashboardSchoolLogo" class="dashboard-school-logo" alt="School logo" hidden/></div></header>
 <div aria-labelledby="timetableGuideTitle" aria-modal="true" class="guide-overlay hidden" id="timetableGuideModal" role="dialog">
 <div class="guide-dialog">
 <div class="guide-top"><div><span class="pill">USER GUIDE</span><h2 id="timetableGuideTitle">How to Use the Senior School Timetable</h2><p class="small">Read these rules before setting up subjects or generating the timetable.</p></div><button aria-label="Close guide" class="secondary" id="closeTimetableGuide" type="button">✕ Close</button></div>
@@ -2304,7 +2327,7 @@ async function generate(){
   document.querySelector('[data-tab="generate"]').click();
 }
 function checkCollisions(){const out=[];if(!timetable?.grades||!timetable.grid)return out;const busy=new Map();for(const g of timetable.grades)for(let d=0;d<5;d++)for(let p=1;p<=(Number(timetable.settings?.periods)||0);p++){const x=timetable.grid[g]?.[d]?.[p];if(!x||x.activity)continue;const cellUnit=x._unit??`${g}|${d}|${p}`;const members=Array.isArray(x.members)&&x.members.length?x.members:[{teacher:x.teacher}];for(const m of members){const teacher=String(m?.teacher||'').trim();if(!teacher)continue;const key=teacher.toLocaleLowerCase()+'|'+d+'|'+p,prior=busy.get(key);if(prior&&prior.unit!==cellUnit)out.push(`Teacher collision: ${teacher}, ${DAYS[d]} lesson ${p} (Grades ${prior.grade} and ${g}).`);else if(!prior)busy.set(key,{grade:g,unit:cellUnit});}}return [...new Set(out)];}
-function renderSchoolBranding(){const name=(schoolBranding.name||window.__rasmSchoolName||'').trim()||'School Name';$('printSchoolName').textContent=name;$('schoolPrintName').value=schoolBranding.name||window.__rasmSchoolName||'';const img=$('schoolLogoPreview');if(schoolBranding.logo){img.src=schoolBranding.logo;img.style.visibility='visible';$('printBranding').querySelector('img')?.remove();const logo=document.createElement('img');logo.src=schoolBranding.logo;logo.alt='School logo';$('printBranding').prepend(logo);$('logoStatus').textContent='School logo uploaded and saved.';}else{img.removeAttribute('src');$('printBranding').querySelector('img')?.remove();$('logoStatus').textContent='No school logo uploaded yet.';}}
+function renderSchoolBranding(){const name=(schoolBranding.name||window.__rasmSchoolName||'').trim()||'School Name';$('printSchoolName').textContent=name;$('schoolPrintName').value=schoolBranding.name||window.__rasmSchoolName||'';const img=$('schoolLogoPreview'),dashboardLogo=$('dashboardSchoolLogo');if(schoolBranding.logo){img.src=schoolBranding.logo;img.style.visibility='visible';if(dashboardLogo){dashboardLogo.src=schoolBranding.logo;dashboardLogo.hidden=false;}$('printBranding').querySelector('img')?.remove();const logo=document.createElement('img');logo.src=schoolBranding.logo;logo.alt='School logo';$('printBranding').prepend(logo);$('logoStatus').textContent='School logo uploaded and saved.';}else{img.removeAttribute('src');if(dashboardLogo){dashboardLogo.removeAttribute('src');dashboardLogo.hidden=true;}$('printBranding').querySelector('img')?.remove();$('logoStatus').textContent='No school logo uploaded yet.';}}
 window.renderSchoolBranding=renderSchoolBranding;
 function saveSchoolBranding(){schoolBranding.name=$('schoolPrintName').value.trim()||window.__rasmSchoolName||'';renderSchoolBranding();save();showStatus('School name and logo settings saved.');}
 $('saveSchoolBranding').onclick=saveSchoolBranding;
@@ -3017,4 +3040,33 @@ countySelect.addEventListener('change',()=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  const btn=document.getElementById('rasmInstallAppBtn');
+  const help=document.getElementById('rasmInstallHelp');
+  const close=document.getElementById('rasmInstallHelpClose');
+  if(!btn||!help)return;
+  let installPrompt=null;
+  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  function show(){if(!isStandalone())btn.hidden=false;}
+  if(!isStandalone())show();
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;show();});
+  window.addEventListener('appinstalled',()=>{installPrompt=null;btn.hidden=true;});
+  btn.addEventListener('click',async()=>{
+    if(installPrompt){installPrompt.prompt();try{await installPrompt.userChoice;}catch(e){}installPrompt=null;return;}
+    const p=document.getElementById('rasmInstallHelpText');
+    if(isIOS){p.innerHTML='On your iPhone or iPad, tap the <strong>Share</strong> icon in Safari, then choose <strong>Add to Home Screen</strong> and tap <strong>Add</strong>.';}
+    else if(location.protocol!=='https:'&&location.hostname!=='localhost'){p.innerHTML='This page must be published on a secure <strong>HTTPS</strong> website before your browser can install it as an app. Open the hosted HTTPS link, then use the browser menu and choose <strong>Install app</strong>.';}
+    else{p.innerHTML='Open your browser menu (usually ⋮ or the Share menu) and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.';}
+    help.hidden=false;
+  });
+  close?.addEventListener('click',()=>help.hidden=true);
+  help.addEventListener('click',e=>{if(e.target===help)help.hidden=true;});
+  if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('RASM 360 offline support unavailable:',err)));
+  }
+})();
+</script>
 </body></html>
