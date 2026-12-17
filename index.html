@@ -632,6 +632,14 @@ header{margin:0!important}
 .sidebar-theme-controls input[type=color]{width:42px;height:30px;padding:2px;border:1px solid rgba(255,255,255,.55);border-radius:6px;background:transparent;cursor:pointer}
 .sidebar-theme-reset{grid-column:1/-1;padding:7px 9px;border:1px solid rgba(255,255,255,.4);border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;cursor:pointer}
 .sidebar-theme-reset:hover{background:rgba(255,255,255,.2)}
+
+/* Sidebar capture and recording controls */
+.sidebar-capture-tools{display:grid;gap:5px;margin-top:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22)}
+.sidebar-capture-title{padding:0 9px 4px;color:#fff;font-size:12px;font-weight:900;letter-spacing:.25px}
+.sidebar-capture-tools .sidebar-action{margin:0;padding:8px 9px;font-size:12px}
+.sidebar-capture-tools .sidebar-action:disabled{opacity:.48;cursor:not-allowed;text-decoration:none}
+.sidebar-capture-status{padding:3px 9px 0;color:#d5e6ff;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+
 .workspace{background:var(--rasm-dashboard-bg,#f4f7fb);border-radius:12px;padding:12px;transition:background-color .18s ease}
 .workspace>header{background:var(--rasm-dashboard-bg,#f4f7fb);transition:background-color .18s ease}
 @media(max-width:680px){.sidebar-account-actions{grid-column:1/-1}.sidebar-theme-controls{max-width:320px}}
@@ -792,6 +800,13 @@ header{margin:0!important}
 <div class="tabs no-print">
 <button class="tab nav-setup active" data-tab="setup"><span aria-hidden="true" class="nav-icon">⚙️</span><span>1. Setup</span></button><button class="tab nav-teachers" data-tab="teachers" type="button"><span aria-hidden="true" class="nav-icon">👩‍🏫</span><span>2. Teachers</span></button><button class="tab nav-subjects" data-tab="subjectsMenu" type="button"><span aria-hidden="true" class="nav-icon">📚</span><span>3. Subjects</span></button><button class="tab nav-assignments" data-tab="teacherAssignments" type="button"><span aria-hidden="true" class="nav-icon">🗂️</span><span>4. Teacher Assignments</span></button><button class="tab nav-workload" data-tab="teacherWorkload" type="button"><span aria-hidden="true" class="nav-icon">📊</span><span>5. Teacher Workload Check</span></button><button class="tab nav-class-assignments" data-tab="classAssignments" type="button"><span aria-hidden="true" class="nav-icon">🏫</span><span>6. Class Assignments</span></button><button class="tab nav-rules" data-tab="rules"><span aria-hidden="true" class="nav-icon">🧩</span><span>7. Scheduling Rules</span></button><button class="tab nav-generate" data-tab="generate"><span aria-hidden="true" class="nav-icon">🚀</span><span>8. Generate &amp; View</span></button><button class="tab nav-data" data-tab="data"><span aria-hidden="true" class="nav-icon">💾</span><span>9. Backup &amp; Restore</span></button><button class="tab nav-school" data-tab="schoolProfile"><span aria-hidden="true" class="nav-icon">🏫</span><span>10. School Profile &amp; Logo</span></button><button class="tab nav-protips" id="openProTips" type="button"><span aria-hidden="true" class="nav-icon">💡</span><span>Pro Tips</span></button>
 <details class="help-menu"><summary>❔ Help &amp; Guides</summary><div class="help-menu-items"><button class="secondary" id="openTimetableGuide" type="button">📘 Guide 1 </button><button class="green" id="openSetupWorkflowGuide" type="button">🧭 Setup Steps</button></div></details>
+</div>
+<div class="sidebar-capture-tools" aria-label="Screenshot and screen recording">
+  <div class="sidebar-capture-title">📸 Capture &amp; Record</div>
+  <button class="sidebar-action" id="rasmCaptureSectionBtn" type="button"><span aria-hidden="true">📷</span> Screenshot current section</button>
+  <button class="sidebar-action" id="rasmStartRecordingBtn" type="button"><span aria-hidden="true">⏺</span> Start screen recording</button>
+  <button class="sidebar-action" id="rasmStopRecordingBtn" type="button" disabled><span aria-hidden="true">⏹</span> Stop &amp; save recording</button>
+  <div id="rasmCaptureStatus" class="sidebar-capture-status" role="status" aria-live="polite">Screenshots save as PNG. Recordings save as video.</div>
 </div>
 <div class="sidebar-account-actions">
   <button class="sidebar-action" id="schoolLogoutBtn" type="button"><span aria-hidden="true">↪</span> Sign out</button>
@@ -3069,4 +3084,121 @@ countySelect.addEventListener('change',()=>{
   }
 })();
 </script>
+
+<script>
+/* User-initiated section screenshots and visible-screen recording. */
+(function(){
+  const $ = id => document.getElementById(id);
+  const captureBtn = $('rasmCaptureSectionBtn');
+  const startBtn = $('rasmStartRecordingBtn');
+  const stopBtn = $('rasmStopRecordingBtn');
+  const status = $('rasmCaptureStatus');
+  if(!captureBtn || !startBtn || !stopBtn || !status) return;
+  let activeStream = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recordingMime = '';
+  const setStatus = message => { status.textContent = message; };
+  const safeName = value => String(value || 'RASM360').trim().replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,75) || 'RASM360';
+
+  captureBtn.addEventListener('click', async () => {
+    const workspace = $('mainWorkspace');
+    const target = workspace?.querySelector('.tabpage:not(.hidden)') || workspace;
+    if(!target){setStatus('No open section was found to capture.');return;}
+    if(typeof window.html2canvas !== 'function'){
+      setStatus('Screenshot service unavailable. Check your internet connection and reload.');
+      return;
+    }
+    const original = captureBtn.innerHTML;
+    captureBtn.disabled = true;
+    captureBtn.textContent = '📸 Capturing section…';
+    try{
+      const heading = target.querySelector('h1,h2,h3')?.textContent || target.id || 'Current_Section';
+      const canvas = await window.html2canvas(target, {
+        backgroundColor:'#ffffff', scale:Math.min(2,window.devicePixelRatio || 1.5),
+        useCORS:true, logging:false, scrollX:0, scrollY:0,
+        width:Math.max(target.scrollWidth,target.clientWidth),
+        height:Math.max(target.scrollHeight,target.clientHeight),
+        windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth),
+        windowHeight:Math.max(document.documentElement.clientHeight,target.scrollHeight)
+      });
+      const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
+      if(!blob) throw new Error('The browser could not create the PNG image.');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'RASM360_' + safeName(heading) + '_' + new Date().toISOString().slice(0,10) + '.png';
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url),1500);
+      setStatus('Screenshot saved: ' + link.download);
+    }catch(err){
+      console.error('RASM 360 section screenshot failed:',err);
+      setStatus('Screenshot failed. Try again or use the browser print option.');
+    }finally{captureBtn.disabled=false;captureBtn.innerHTML=original;}
+  });
+
+  function saveRecording(){
+    if(!recordedChunks.length){setStatus('No video data was recorded.');return;}
+    const type=recordingMime || recordedChunks[0]?.type || 'video/webm';
+    const blob=new Blob(recordedChunks,{type});
+    if(!blob.size){setStatus('The recording file was empty. Please try again.');return;}
+    const ext=type.includes('mp4')?'mp4':'webm';
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download='RASM360_Screen_Recording_'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    setStatus('Recording saved ('+(blob.size/1024/1024).toFixed(1)+' MB).');
+  }
+  function finishRecording(){
+    const recorder=mediaRecorder;
+    if(!recorder)return;
+    mediaRecorder=null;
+    try{if(recorder.state!=='inactive')recorder.stop();}catch(e){console.warn('Could not stop recorder cleanly:',e);}
+  }
+  startBtn.addEventListener('click', async () => {
+    if(!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder==='undefined'){
+      setStatus('Screen recording is not supported by this browser. Try an up-to-date Chrome or Edge browser.');
+      return;
+    }
+    if(mediaRecorder && mediaRecorder.state==='recording') return;
+    try{
+      setStatus('Choose the RASM 360 tab, browser window or screen in the browser prompt.');
+      // The browser's own permission picker is always shown; recording starts only after approval.
+      activeStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:30}},audio:false});
+      const supported=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+      recordingMime=supported.find(t=>MediaRecorder.isTypeSupported?.(t)) || '';
+      mediaRecorder=recordingMime?new MediaRecorder(activeStream,{mimeType:recordingMime}):new MediaRecorder(activeStream);
+      recordedChunks=[];
+      mediaRecorder.addEventListener('dataavailable',e=>{if(e.data && e.data.size)recordedChunks.push(e.data);});
+      mediaRecorder.addEventListener('stop',()=>{
+        saveRecording();
+        activeStream?.getTracks().forEach(track=>track.stop());
+        activeStream=null;recordedChunks=[];recordingMime='';
+        startBtn.disabled=false;stopBtn.disabled=true;
+      },{once:true});
+      activeStream.getVideoTracks()[0]?.addEventListener('ended',()=>{
+        if(mediaRecorder && mediaRecorder.state!=='inactive')finishRecording();
+      },{once:true});
+      mediaRecorder.start(1000);
+      startBtn.disabled=true;stopBtn.disabled=false;
+      setStatus('🔴 Recording is active. Use “Stop & save recording” when finished.');
+    }catch(err){
+      console.warn('RASM 360 screen recording was not started:',err);
+      activeStream?.getTracks().forEach(track=>track.stop());activeStream=null;
+      startBtn.disabled=false;stopBtn.disabled=true;
+      if(err?.name==='NotAllowedError'||err?.name==='AbortError')setStatus('Screen recording cancelled or permission was not granted.');
+      else setStatus('Could not start recording: '+(err?.message||'browser error'));
+    }
+  });
+  stopBtn.addEventListener('click',()=>{
+    if(!mediaRecorder || mediaRecorder.state==='inactive'){setStatus('There is no active recording.');return;}
+    stopBtn.disabled=true;setStatus('Finishing video and preparing download…');finishRecording();
+  });
+  window.addEventListener('pagehide',()=>{
+    try{if(mediaRecorder && mediaRecorder.state!=='inactive')mediaRecorder.stop();}catch(e){}
+    activeStream?.getTracks().forEach(track=>track.stop());
+  });
+})();
+</script>
+
 </body></html>
