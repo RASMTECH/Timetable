@@ -662,6 +662,157 @@ header{margin:0!important}
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="RASM 360">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+<style id="rasm-production-layout-fixes">
+/* RASM 360 production layout safeguards — scoped to the application shell. */
+:root {
+  --rasm-sidebar-width: 268px;
+  --rasm-shell-gap: 14px;
+  --rasm-shell-bg: #f3f6fb;
+  --rasm-surface: #ffffff;
+  --rasm-focus: #8fc5ff;
+}
+html { min-width: 320px; overflow-x: clip; }
+body { min-width: 320px; overflow-x: clip; background: var(--rasm-shell-bg); }
+body, button, input, select, textarea { font-family: Arial, Helvetica, sans-serif; }
+button, input, select, textarea { max-width: 100%; }
+button:focus-visible, a:focus-visible, summary:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--rasm-focus);
+  outline-offset: 2px;
+}
+.dashboard-top-header {
+  width: 100%; min-width: 0; min-height: 88px;
+  padding: 16px 22px; box-sizing: border-box;
+  background: linear-gradient(110deg, #06356c, #0876df);
+  color: #fff; position: relative; z-index: 2;
+}
+.dashboard-header-title { flex: 1 1 auto; }
+.dashboard-header-title h1 { overflow-wrap: anywhere; }
+.dashboard-header-identity { flex: 0 1 auto; }
+.dashboard-header-identity strong { overflow-wrap: anywhere; text-align: right; }
+.wrap.app-layout {
+  display: grid; grid-template-columns: var(--rasm-sidebar-width) minmax(0, 1fr);
+  align-items: start; gap: var(--rasm-shell-gap);
+  width: 100%; max-width: 1800px; margin: 0 auto;
+  padding: 14px 16px 22px !important; box-sizing: border-box;
+}
+.wrap.app-layout > .sidebar {
+  position: sticky; top: 12px; align-self: start;
+  display: flex; flex-direction: column; min-width: 0;
+  width: 100%; height: auto !important;
+  max-height: calc(100vh - 24px) !important;
+  overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-gutter: stable;
+  border-radius: 14px !important;
+}
+.sidebar .tabs { width: 100%; min-width: 0; }
+.sidebar .tabs > .tab { min-width: 0; width: 100%; }
+.sidebar .tabs > .tab span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.sidebar-account-actions, .sidebar-capture-tools { flex: 0 0 auto; }
+.workspace {
+  min-width: 0; width: 100%; max-width: 100%;
+  padding: clamp(10px, 1.4vw, 18px);
+  border: 1px solid #e0e8f2; border-radius: 14px;
+  background: #f4f7fb; box-shadow: 0 3px 14px rgba(19,49,87,.045);
+  overflow: visible;
+}
+.workspace > .tabpage { width: 100%; min-width: 0; max-width: 100%; }
+.workspace .panel { min-width: 0; max-width: 100%; }
+.workspace .grid, .workspace .row, .workspace .actions { min-width: 0; }
+.workspace .grid > *, .workspace .row > * { min-width: 0; }
+.workspace input, .workspace select, .workspace textarea { min-width: 0; }
+.workspace .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.workspace .table-wrap > table { max-width: none; }
+.workspace img, .workspace canvas, .workspace video { max-width: 100%; }
+.workspace .settings-layout, .workspace .rules-layout,
+.workspace .teacher-workload-grid, .workspace .class-assignment-grid { min-width: 0; }
+/* Keep dashboard theme changes inside the dashboard workspace only. */
+.workspace { background: var(--rasm-dashboard-bg, #f4f7fb); }
+.workspace > .tabpage > .panel,
+.workspace > .tabpage .panel { background-color: var(--rasm-panel-bg, #fff); }
+@media (max-width: 1050px) {
+  :root { --rasm-sidebar-width: 230px; --rasm-shell-gap: 10px; }
+  .wrap.app-layout { padding-left: 10px !important; padding-right: 10px !important; }
+  .sidebar .tabs > .tab span:last-child { font-size: 12px !important; }
+}
+@media (max-width: 760px) {
+  .wrap.app-layout { display: block; padding: 10px !important; }
+  .wrap.app-layout > .sidebar {
+    position: relative; top: auto; width: 100%; height: auto !important;
+    /* Keep the mobile menu compact while allowing every item to be reached by scrolling. */
+    max-height: min(52vh, 420px) !important;
+    overflow-x: hidden !important; overflow-y: auto !important;
+    overscroll-behavior-y: contain; scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 0 12px; border-radius: 12px !important;
+  }
+  .sidebar .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .sidebar .tabs > .tab { min-height: 44px; padding: 8px; }
+  .sidebar .help-menu { grid-column: 1 / -1; }
+  .workspace { padding: 10px; border-radius: 12px; }
+  .workspace .panel { padding: 12px; }
+}
+@media (max-width: 520px) {
+  .dashboard-top-header { min-height: 0; padding: 13px 12px; gap: 8px; }
+  .dashboard-header-title h1 { font-size: 19px; line-height: 1.2; }
+  .dashboard-header-title p { font-size: 12px; }
+  .dashboard-header-identity { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
+  .dashboard-header-identity strong { max-width: 125px; font-size: 11px; }
+  .dashboard-school-logo { width: 42px; height: 42px; flex-basis: 42px; }
+  .wrap.app-layout { padding: 8px !important; }
+  .sidebar .tabs { grid-template-columns: 1fr 1fr; }
+  .sidebar .tabs > .tab span:last-child { font-size: 11px !important; }
+  .workspace { padding: 8px; }
+}
+
+/* Independent Grade Lesson Count report */
+.grade-lesson-count-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grade-lesson-card{min-width:0;padding:14px;border:1px solid #d5e1f0;border-left:5px solid #1769c2;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(20,45,80,.06)}
+.grade-lesson-card:nth-child(4n+2){border-left-color:#16834a}
+.grade-lesson-card:nth-child(4n+3){border-left-color:#d97706}
+.grade-lesson-card:nth-child(4n+4){border-left-color:#7651b5}
+.grade-lesson-card h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;color:#173b67}
+.grade-lesson-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grade-lesson-metric{padding:9px;background:#f5f8fc;border:1px solid #e5edf7;border-radius:8px;min-width:0}
+.grade-lesson-metric span{display:block;color:#60738b;font-size:11px;line-height:1.35}
+.grade-lesson-metric strong{display:block;margin-top:3px;color:#173b67;font-size:20px}
+.grade-lesson-status{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:800;background:#eef5ff;color:#174a82}
+.grade-lesson-status.is-complete{background:#e9f8ef;color:#17633a}
+.grade-lesson-status.is-warning{background:#fff6e5;color:#8a5100}
+.grade-lesson-status.is-error{background:#fff0ef;color:#a32620}
+
+/* Visible, unobtrusive scrollbar so users can tell the sidebar has more content. */
+.wrap.app-layout > .sidebar { scrollbar-width: thin; scrollbar-color: rgba(190,215,245,.72) rgba(255,255,255,.10); }
+.wrap.app-layout > .sidebar::-webkit-scrollbar { width: 8px; }
+.wrap.app-layout > .sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,.10); border-radius: 8px; }
+.wrap.app-layout > .sidebar::-webkit-scrollbar-thumb { background: rgba(190,215,245,.72); border: 2px solid transparent; background-clip: padding-box; border-radius: 8px; }
+.wrap.app-layout > .sidebar::-webkit-scrollbar-thumb:hover { background: rgba(225,239,255,.9); border: 2px solid transparent; background-clip: padding-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media print {
+  html, body { overflow: visible !important; }
+  .wrap.app-layout { display: block !important; max-width: none !important; padding: 0 !important; }
+  .workspace { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+}
+</style>
+
+
+<style id="teacher-release-grid-styles">
+/* Teacher release is presented as individual cards, not a table/grid matrix. */
+#teacherFreePicker.teacher-release-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))!important;gap:12px!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;max-width:100%;}
+#teacherFreePicker .teacher-release-card{min-width:0;padding:12px;border:1px solid #d5e1f1;border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(25,55,90,.06);}
+#teacherFreePicker .teacher-release-name{display:block;margin:0 0 10px;padding:0 0 9px;color:#24364b;font-size:13px;font-weight:800;border-bottom:1px solid #edf1f6;overflow-wrap:anywhere;}
+#teacherFreePicker .teacher-release-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;}
+#teacherFreePicker .teacher-release-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:68px;padding:8px 3px;border:1px solid #e1e9f3;border-radius:9px;background:#f8fafd;color:#18365f;cursor:pointer;}
+#teacherFreePicker .teacher-release-day{font-size:11px;font-weight:800;line-height:1.2;}
+#teacherFreePicker .teacher-release-cell input{width:18px;height:18px;margin:0;accent-color:#1769aa;cursor:pointer;}
+#teacherFreePicker .teacher-release-cell:has(input:checked){background:#edf7ff;border-color:#8bbce9;}
+#teacherFreePicker .teacher-release-cell:focus-within{outline:2px solid #1769aa;outline-offset:2px;}
+@media(max-width:420px){#teacherFreePicker.teacher-release-grid{grid-template-columns:1fr!important;}#teacherFreePicker .teacher-release-card{padding:10px;}}
+</style>
 </head>
 <body class="auth-locked">
 <button id="rasmInstallAppBtn" type="button" aria-label="Install RASM 360 as an app" hidden>⬇ Install RASM 360</button>
@@ -798,7 +949,7 @@ header{margin:0!important}
 <aside class="sidebar no-print" aria-label="Timetable navigation">
 <div class="sidebar-heading"><span class="sidebar-mark">R</span><div><strong>RASM 360</strong><small>TIMETABLE MENU</small></div></div>
 <div class="tabs no-print">
-<button class="tab nav-setup active" data-tab="setup"><span aria-hidden="true" class="nav-icon">⚙️</span><span>1. Setup</span></button><button class="tab nav-teachers" data-tab="teachers" type="button"><span aria-hidden="true" class="nav-icon">👩‍🏫</span><span>2. Teachers</span></button><button class="tab nav-subjects" data-tab="subjectsMenu" type="button"><span aria-hidden="true" class="nav-icon">📚</span><span>3. Subjects</span></button><button class="tab nav-assignments" data-tab="teacherAssignments" type="button"><span aria-hidden="true" class="nav-icon">🗂️</span><span>4. Teacher Assignments</span></button><button class="tab nav-workload" data-tab="teacherWorkload" type="button"><span aria-hidden="true" class="nav-icon">📊</span><span>5. Teacher Workload Check</span></button><button class="tab nav-class-assignments" data-tab="classAssignments" type="button"><span aria-hidden="true" class="nav-icon">🏫</span><span>6. Class Assignments</span></button><button class="tab nav-rules" data-tab="rules"><span aria-hidden="true" class="nav-icon">🧩</span><span>7. Scheduling Rules</span></button><button class="tab nav-generate" data-tab="generate"><span aria-hidden="true" class="nav-icon">🚀</span><span>8. Generate &amp; View</span></button><button class="tab nav-data" data-tab="data"><span aria-hidden="true" class="nav-icon">💾</span><span>9. Backup &amp; Restore</span></button><button class="tab nav-school" data-tab="schoolProfile"><span aria-hidden="true" class="nav-icon">🏫</span><span>10. School Profile &amp; Logo</span></button><button class="tab nav-protips" id="openProTips" type="button"><span aria-hidden="true" class="nav-icon">💡</span><span>Pro Tips</span></button>
+<button class="tab nav-setup active" data-tab="setup"><span aria-hidden="true" class="nav-icon">⚙️</span><span>1. Setup</span></button><button class="tab nav-teachers" data-tab="teachers" type="button"><span aria-hidden="true" class="nav-icon">👩‍🏫</span><span>2. Teachers</span></button><button class="tab nav-subjects" data-tab="subjectsMenu" type="button"><span aria-hidden="true" class="nav-icon">📚</span><span>3. Subjects</span></button><button class="tab nav-assignments" data-tab="teacherAssignments" type="button"><span aria-hidden="true" class="nav-icon">🗂️</span><span>4. Teacher Assignments</span></button><button class="tab nav-workload" data-tab="teacherWorkload" type="button"><span aria-hidden="true" class="nav-icon">📊</span><span>5. Teacher Workload Check</span></button><button class="tab nav-class-assignments" data-tab="classAssignments" type="button"><span aria-hidden="true" class="nav-icon">🏫</span><span>6. Class Assignments</span></button><button class="tab nav-grade-count" data-tab="gradeLessonCount" type="button"><span aria-hidden="true" class="nav-icon">📈</span><span>Grade Lesson Count</span></button><button class="tab nav-rules" data-tab="rules"><span aria-hidden="true" class="nav-icon">🧩</span><span>7. Scheduling Rules</span></button><button class="tab nav-generate" data-tab="generate"><span aria-hidden="true" class="nav-icon">🚀</span><span>8. Generate &amp; View</span></button><button class="tab nav-data" data-tab="data"><span aria-hidden="true" class="nav-icon">💾</span><span>9. Backup &amp; Restore</span></button><button class="tab nav-school" data-tab="schoolProfile"><span aria-hidden="true" class="nav-icon">🏫</span><span>10. School Profile &amp; Logo</span></button><button class="tab nav-protips" id="openProTips" type="button"><span aria-hidden="true" class="nav-icon">💡</span><span>Pro Tips</span></button>
 <details class="help-menu"><summary>❔ Help &amp; Guides</summary><div class="help-menu-items"><button class="secondary" id="openTimetableGuide" type="button">📘 Guide 1 </button><button class="green" id="openSetupWorkflowGuide" type="button">🧭 Setup Steps</button></div></details>
 </div>
 <div class="sidebar-capture-tools" aria-label="Screenshot and screen recording">
@@ -847,7 +998,7 @@ header{margin:0!important}
 </div>
 <div class="panel"><h2>Registered Subject Management</h2><p class="small">Review registered subjects, see how many grade assignments use each subject, and remove subjects when necessary.</p></div><div class="panel" style="margin-top:12px"><h3>Subject Management — Registered Subjects</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Assignments</th><th>Action</th></tr></thead><tbody id="registeredSubjectsBody"></tbody></table></div><p class="small">Deleting a subject removes its saved grade assignments and subject-specific scheduling settings.</p></div></section><section class="tabpage hidden" id="teacherAssignments"><div class="panel"><h2>🗂️ Teacher Assignments</h2><p class="small">Assign subjects to teachers by grade or across the whole school, set weekly lesson counts, and review the assignment register.</p></div><p class="small">Choose a grade and select all the subjects you want to assign once. Start assignment, then choose a teacher for each subject; after saving, the form automatically moves to the next selected subject.</p><div class="grid"><div><label>1. Grade / Stream</label><select id="assignGrade"></select></div><div><label>Lessons per week</label><input id="weekly" max="25" min="1" type="number" value="5"/><p class="small">This value is remembered while you move between subjects and grades. It changes only when you edit it.</p></div></div><div style="margin:10px 0;padding:12px;border:1px solid #b9cfee;border-radius:9px;background:#f8fbff"><label for="assignmentMode"><b>Assignment method</b></label><select id="assignmentMode" style="width:100%;max-width:520px"><option value="grade">Existing method — assign several subjects to the selected grade</option><option value="school">Whole-school method — assign one subject across all grades, then move to the next subject</option></select><p class="small" style="margin:6px 0 0">Choose the method that suits your school. Both methods remain available.</p></div><select id="assignTeacher" style="display:none"></select><div class="small" id="teacherCountNote" style="margin-top:5px"></div><div style="margin-top:12px"><label>2. Select subjects to assign</label><div class="panel" id="subjectPicker" style="margin:0;padding:10px;min-height:54px"><span class="muted small">Select a grade to display subjects.</span></div><div class="actions"><button id="startSubjectAssignments" type="button">Assign selected subjects</button><button class="secondary" id="clearSubjectSelection" type="button">Clear selection</button></div><div class="small" style="margin-top:5px">Checked subjects will be assigned one after another. Already assigned subjects are marked and can also be selected if you want to change their teacher. Lessons per week can be changed separately for every subject.</div><div class="panel hidden" id="subjectAssignPanel" style="margin:10px 0 0;padding:12px;border:2px solid #0866d9"></div></div><div class="row" style="margin-top:10px"><div><label>Add subject(s) not listed (comma separated)</label><input id="subjectName" placeholder="e.g. Geography, Agriculture"/></div><div style="flex:0 0 auto;min-width:0"><button class="secondary" id="addAssignment">＋ Add subject(s) to list</button></div></div>
 <div class="actions"><button class="secondary" id="clearAssignments">Clear assignments</button></div>
-<div class="table-wrap" style="margin-top:12px"><table class="data-table"><thead><tr><th>Teacher</th><th>Subject</th><th>Grade</th><th>Lessons/week</th><th>Action</th></tr></thead><tbody id="assignmentsBody"></tbody></table></div></section><section class="tabpage hidden" id="classAssignments"><div class="panel"><h2>🏫 Class Assignments</h2><p class="small">View every class or stream, the subjects assigned to it, the number of lessons per week, and the teacher responsible for each subject. This report is based on the saved Teacher Assignments.</p><div class="grid" style="margin-top:12px"><div><label for="classAssignmentsGrade">Filter class / stream</label><select id="classAssignmentsGrade"><option value="__all__">All classes</option></select></div><div><label>Displayed lesson total</label><div class="teacher-workload-total" id="classAssignmentsTotal" style="padding:10px;border:1px solid #d5dfeb;border-radius:8px">0 lessons/week</div></div></div></div><div class="panel" style="margin-top:12px"><div id="classAssignmentsBody" class="class-assignment-grid"><div class="teacher-workload-empty">No assignments yet.</div></div></div></section><section class="tabpage hidden" id="teacherWorkload"><div class="panel"><h2>📊 Teacher Workload Check</h2><p class="small">Review every teacher’s total weekly lessons and the exact subject and class assignments. This section updates automatically when teacher assignments change.</p></div><div aria-live="polite" class="teacher-workload-preview" id="teacherWorkloadPreview"></div></section><section class="tabpage" id="setup">
+<div class="table-wrap" style="margin-top:12px"><table class="data-table"><thead><tr><th>Teacher</th><th>Subject</th><th>Grade</th><th>Lessons/week</th><th>Action</th></tr></thead><tbody id="assignmentsBody"></tbody></table></div></section><section class="tabpage hidden" id="classAssignments"><div class="panel"><h2>🏫 Class Assignments</h2><p class="small">View every class or stream, the subjects assigned to it, the number of lessons per week, and the teacher responsible for each subject. This report is based on the saved Teacher Assignments.</p><div class="grid" style="margin-top:12px"><div><label for="classAssignmentsGrade">Filter class / stream</label><select id="classAssignmentsGrade"><option value="__all__">All classes</option></select></div><div><label>Displayed lesson total</label><div class="teacher-workload-total" id="classAssignmentsTotal" style="padding:10px;border:1px solid #d5dfeb;border-radius:8px">0 lessons/week</div></div></div></div><div class="panel" style="margin-top:12px"><div id="classAssignmentsBody" class="class-assignment-grid"><div class="teacher-workload-empty">No assignments yet.</div></div></div></section><section class="tabpage hidden" id="teacherWorkload"><div class="panel"><h2>📊 Teacher Workload Check</h2><p class="small">Review every teacher’s total weekly lessons and the exact subject and class assignments. This section updates automatically when teacher assignments change.</p></div><div aria-live="polite" class="teacher-workload-preview" id="teacherWorkloadPreview"></div></section><section class="tabpage hidden" id="gradeLessonCount"><div class="panel"><h2>📈 Grade Lesson Count</h2><p class="small">Independent weekly lesson summary for every grade or stream. Required lessons are calculated from saved teacher assignments; placed lessons are counted from the generated timetable, including PPI where applicable.</p><div class="teacher-workload-summary" id="gradeLessonCountSummary"></div></div><div class="panel" style="margin-top:12px"><div id="gradeLessonCountCards" class="grade-lesson-count-grid" aria-live="polite"><div class="teacher-workload-empty">Generate a timetable or add teacher assignments to view grade lesson counts.</div></div></div></section><section class="tabpage" id="setup">
 <div class="panel settings-panel"><h2>School timetable settings</h2>
 <div class="settings-layout">
 <section class="settings-group settings-grades"><div aria-expanded="false" class="settings-group-title" data-settings-accordion="" role="button" tabindex="0"><span class="settings-icon">🏫</span><div><h3>1. Grades and streams</h3><p>Add the grades or streams that your school will timetable.</p></div></div>
@@ -865,12 +1016,10 @@ header{margin:0!important}
 <section class="settings-group settings-release"><div aria-expanded="false" class="settings-group-title" data-settings-accordion="" role="button" tabindex="0"><span class="settings-icon">👩‍🏫</span><div><h3>5. Teacher afternoon release</h3><p>Select teachers and weekdays when they must be free during the final two lesson periods.</p></div></div>
 <div class="settings-group-content"><label>Mandatory teacher release — final 2 lessons from 2:00 PM onwards</label><p class="small"><b>STRICT RULE:</b> Select each teacher and every weekday they must be free. On each selected day, that teacher cannot be assigned to either of the final two lesson periods beginning at or after 2:00 PM. The rule applies independently to Monday–Friday and is checked again before the timetable can be certified. Other teachers must cover the class lessons.</p><div class="grid" id="teacherFreePicker" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px"><span class="muted small">Register teachers or assign subjects to display names here.</span></div><div class="small" id="teacherFreeNote" style="margin-top:7px">No teachers selected for afternoon release.</div></div>
 </section>
-</div></p></div>
-
-&gt;
-</section><section class="tabpage hidden" id="rules">
+</div></div>
+</section>
+<section class="tabpage hidden" id="rules">
 <div class="panel rules-panel"><h2>Special scheduling rules</h2>
-<p </p>
 <div class="rules-layout">
 <section class="settings-group rule-double"><div aria-expanded="false" class="settings-group-title" data-settings-accordion="" role="button" tabindex="0"><span class="settings-icon">🔁</span><div><h3>1. Double lessons</h3><p>Select subjects that need one consecutive double lesson each week.</p></div></div>
 <div class="settings-group-content"><label>Set the weekly lesson pattern for each subject</label><p class="small">Choose <b>Requires one double</b> only for subjects that must have one pair of consecutive lessons every week. Leave other subjects as <b>Singles only</b>. This setting is individual to each subject, even when subjects share Stroke A, B or C.</p><div class="panel" id="doubleList" style="margin:0;padding:10px;max-height:300px;overflow:auto"><span class="muted small">Add assignments first.</span></div>
@@ -1319,6 +1468,54 @@ function renderTeacherWorkloadPreview(){
  if(!teachers.length){host.innerHTML='<div class="teacher-workload-empty">No teacher-subject assignments have been added yet. Add assignments under Setup to see the workload breakdown here.</div>';return;}
  host.innerHTML=`<div class="teacher-workload-summary"><div class="teacher-workload-stat"><span class="small">Teachers with assignments</span><strong>${teachers.length}</strong></div><div class="teacher-workload-stat"><span class="small">Instructional lessons/week</span><strong>${totalLessons}</strong></div><div class="teacher-workload-stat"><span class="small">Guided-study supervision periods</span><strong>${totalSupervision}</strong></div><div class="teacher-workload-stat"><span class="small">Subject-grade assignments</span><strong>${assignments.length}</strong></div></div><div class="teacher-workload-grid">${teachers.map(t=>`<article class="teacher-workload-card"><h3><span>${esc(t.teacher)}</span><span class="teacher-workload-total">${t.lessons} lessons/week</span></h3>${t.supervision?`<p class="small" style="margin:0 0 7px;color:#087e8b">Also supervises ${t.supervision} guided-study / project period(s) per week.</p>`:''}<ul>${t.items.sort((a,b)=>a.grade.localeCompare(b.grade,undefined,{numeric:true})||a.subject.localeCompare(b.subject)).map(x=>`<li><span>${esc(x.subject)} — ${esc(x.grade)}</span><strong>${x.weekly} ${x.weekly===1?'lesson':'lessons'}</strong></li>`).join('')}</ul></article>`).join('')}</div>`;
 }
+
+function renderGradeLessonCount(){
+ const cards=$('gradeLessonCountCards'),summary=$('gradeLessonCountSummary');
+ if(!cards)return;
+ const grades=[...new Set([...(timetable?.grades||[]),...gradeListFromRecords()])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ if(!grades.length){
+  cards.innerHTML='<div class="teacher-workload-empty">No grades or streams found. Add grades and teacher assignments under Setup.</div>';
+  if(summary)summary.innerHTML='';
+  return;
+ }
+ const rows=grades.map(g=>{
+  const required=timetable?.grades?.includes(g)
+   ? Number(timetable.gradeLessonCounts?.[g]??assignments.filter(a=>String(a.grade)===String(g)).reduce((n,a)=>n+(Number(a.weekly)||0),0))
+   : assignments.filter(a=>String(a.grade)===String(g)).reduce((n,a)=>n+(Number(a.weekly)||0),0);
+  let placed=null,capacity=timetable?.grades?.includes(g)?(isGrade46(g)?35:5*(Number(timetable.settings?.periods)||0)):null;
+  if(timetable?.grades?.includes(g)){
+   placed=0;
+   for(let d=0;d<5;d++)for(let p=1;p<=(Number(timetable.settings?.periods)||0);p++)if(timetable.grid?.[g]?.[d]?.[p])placed++;
+  }
+  let statusText='Timetable not generated',statusClass='';
+  if(placed!==null){
+   if(required===capacity&&placed===required){statusText='✓ Complete';statusClass='is-complete';}
+   else if(required<capacity){statusText=`⚠ Short by ${capacity-required} lesson(s)`;statusClass='is-warning';}
+   else{statusText=`✕ ${Math.max(0,required-placed)} lesson(s) unplaced`;statusClass='is-error';}
+  }
+  return {g,required,placed,capacity,statusText,statusClass};
+ });
+ const totalRequired=rows.reduce((n,r)=>n+r.required,0);
+ const placedRows=rows.filter(r=>r.placed!==null);
+ const totalPlaced=placedRows.reduce((n,r)=>n+r.placed,0);
+ if(summary)summary.innerHTML=[
+  `<div class="teacher-workload-stat"><span class="small">Grades / streams</span><strong>${rows.length}</strong></div>`,
+  `<div class="teacher-workload-stat"><span class="small">Required lessons / week</span><strong>${totalRequired}</strong></div>`,
+  `<div class="teacher-workload-stat"><span class="small">Placed lessons / week</span><strong>${placedRows.length?totalPlaced:'—'}</strong></div>`,
+  `<div class="teacher-workload-stat"><span class="small">Timetable status</span><strong style="font-size:16px">${timetable?'Generated':'Not generated'}</strong></div>`
+ ].join('');
+ cards.innerHTML=rows.map(r=>`<article class="grade-lesson-card">
+  <h3><span>${esc(r.g)}</span><span class="teacher-workload-total">${r.required} / week</span></h3>
+  <div class="grade-lesson-metrics">
+   <div class="grade-lesson-metric"><span>Required lessons / week</span><strong>${r.required}</strong></div>
+   <div class="grade-lesson-metric"><span>Placed lessons / week</span><strong>${r.placed===null?'—':r.placed}</strong></div>
+   <div class="grade-lesson-metric"><span>Weekly lesson target</span><strong>${r.capacity===null?'—':r.capacity}</strong></div>
+   <div class="grade-lesson-metric"><span>Outstanding</span><strong>${r.placed===null?'—':Math.max(0,r.required-r.placed)}</strong></div>
+  </div>
+  <div class="grade-lesson-status ${r.statusClass}">${r.statusText}</div>
+ </article>`).join('');
+}
+
 function renderClassAssignments(){
  const gradeSelect=$('classAssignmentsGrade'),body=$('classAssignmentsBody'),total=$('classAssignmentsTotal');if(!gradeSelect||!body)return;
  const previous=gradeSelect.value||'__all__',grades=gradeListFromRecords();
@@ -1362,11 +1559,13 @@ function renderTeacherFreePicker(){
  rules.freeAfternoons=rules.freeAfternoons||[];
  rules.freeAfternoonsByDay=rules.freeAfternoonsByDay||Object.fromEntries(rules.freeAfternoons.map(n=>[n,[...DAYS]]));
  // Keep the legacy all-week setting compatible with older saved timetable files.
- names.forEach(n=>{const key=Object.keys(rules.freeAfternoonsByDay).find(k=>k.toLowerCase()===n.toLowerCase());if(key&& !Array.isArray(rules.freeAfternoonsByDay[key]))rules.freeAfternoonsByDay[key]=[];});
+ names.forEach(n=>{const key=Object.keys(rules.freeAfternoonsByDay).find(k=>k.toLowerCase()===n.toLowerCase());if(key&&!Array.isArray(rules.freeAfternoonsByDay[key]))rules.freeAfternoonsByDay[key]=[];});
+ box.classList.add('teacher-release-grid');
+ box.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;overflow:visible;border:0;background:transparent;';
  box.innerHTML=names.map(n=>{
    const key=Object.keys(rules.freeAfternoonsByDay).find(k=>k.toLowerCase()===n.toLowerCase());
    const chosen=key?rules.freeAfternoonsByDay[key]:[];
-   return `<div style="padding:9px;border:1px solid #d5e1f1;border-radius:8px;background:#fff"><strong style="font-size:13px">${esc(n)}</strong><div style="display:grid;grid-template-columns:repeat(5,minmax(42px,1fr));gap:5px;margin-top:7px">${DAYS.map((day,i)=>`<label class="checkline" style="font-size:11px;gap:3px"><input type="checkbox" data-free-teacher="${esc(n)}" data-free-day="${day}" ${chosen.some(x=>String(x).toLowerCase()===day.toLowerCase())?'checked':''}>${day.slice(0,3)}</label>`).join('')}</div></div>`;
+   return `<section class="teacher-release-card"><div class="teacher-release-name">${esc(n)}</div><div class="teacher-release-days">${DAYS.map(day=>`<label class="teacher-release-cell" title="${esc(n)} — ${esc(day)}"><span class="teacher-release-day">${day.slice(0,3)}</span><input type="checkbox" data-free-teacher="${esc(n)}" data-free-day="${day}" aria-label="Release ${esc(n)} on ${esc(day)}" ${chosen.some(x=>String(x).toLowerCase()===day.toLowerCase())?'checked':''}></label>`).join('')}</div></section>`;
  }).join('');
  box.querySelectorAll('[data-free-teacher][data-free-day]').forEach(c=>c.onchange=()=>{
    const n=c.dataset.freeTeacher,day=c.dataset.freeDay;
@@ -2438,7 +2637,6 @@ function renderMasterTimetable(){
  }html+='</tr>'; }html+='</tbody></table>';$('timetable').innerHTML=html;
  let total=0,placed=0;for(const g of timetable.grades)for(let d=0;d<5;d++)for(let p=1;p<=timetable.settings.periods;p++){total++;const x=timetable.grid[g]?.[d]?.[p];if(x)placed++;}
  const counts=timetable.grades.map(g=>{let assigned=0;for(let d=0;d<5;d++)for(let p=1;p<=timetable.settings.periods;p++){const x=timetable.grid[g]?.[d]?.[p];if(x)assigned++;}const expected=timetable.gradeLessonCounts?.[g]??assignments.filter(a=>a.grade===g).reduce((n,a)=>n+a.weekly,0);return {g,assigned,expected,capacity:isGrade46(g)?35:5*timetable.settings.periods};});
- html+='<div style="margin-top:14px"><h3>Weekly lesson count by grade / stream</h3><table class="data-table" style="min-width:620px"><thead><tr><th>Grade / Stream</th><th>Required lessons/week (including PPI)</th><th>Placed lessons/week (including PPI)</th><th>Weekly lesson target</th><th>Status</th></tr></thead><tbody>'+counts.map(c=>`<tr><td>${esc(c.g)}</td><td>${c.expected}</td><td>${c.assigned}</td><td>${c.capacity}</td><td>${c.expected===c.capacity&&c.assigned===c.expected?'✅ Complete':c.expected<c.capacity?`⚠️ Short by ${c.capacity-c.expected}`:`❌ ${Math.max(0,c.expected-c.assigned)} unplaced`}</td></tr>`).join('')+'</tbody></table></div>';
  $('timetable').innerHTML=html;
  $('summary').textContent=`Whole-school master view · ${timetable.grades.length} grades/streams · ${placed} of ${total} grade-period blocks filled. The count table shows the required weekly lesson total for every grade. Grades 4–6 are complete only when 34 subject lessons plus Friday Lesson 1 PPI (35 total) are placed by 2:40 PM.`;
 }
@@ -2546,7 +2744,7 @@ function exportCSV(){if(!timetable){showStatus('Generate a timetable first.','er
  if($('generationMode').value==='master'){let rows=[['Time',...DAYS]];for(let sl of timetable.slots){let row=[sl.time+(sl.kind==='lesson'?' Lesson '+sl.period:' '+sl.label)];for(let d=0;d<5;d++){let cell=[];for(let g of timetable.grades){const combos=seniorCombinationsFor(seniorGradeKey(g));if(combos.length){for(const combo of combos){const x=timetable.combinationGrid?.[combo.id]?.[d]?.[sl.period];if(x)cell.push(`${combo.name}: ${x.subject} (${x.teacher})${x.elective?` [BLOCK ${x.block}]`:''}${x.room?` Room ${x.room}`:''}`);}continue;}const x=timetable.grid[g]?.[d]?.[sl.period];if(x)cell.push(`${g}: ${x.subject} (${x.teacher})`);else if(sl.kind==='lesson'&&isGrade46(g)&&sl.end>mins('14:40'))cell.push(`${g}: NON-FORMAL / CLUBS / CO-CURRICULAR / GAMES`);}row.push(cell.join(' | ')||(sl.kind==='lesson'?'No class assigned':sl.label||''));}rows.push(row);}download(rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'RASM360_Master_Whole_School_Timetable.csv','text/csv;charset=utf-8');return;}
  let g=$('viewGrade').value,rows=[['Time',...DAYS]];for(let sl of timetable.slots){let row=[sl.time+(sl.kind==='lesson'?' Lesson '+sl.period:' '+sl.label)];for(let d=0;d<5;d++){let x=sl.kind==='lesson'?timetable.grid[g][d][sl.period]:null;row.push(x?`${x.subject} (${x.teacher})`:(sl.kind==='lesson'&&isGrade46(g)&&sl.end>mins('14:40')?'NON-FORMAL / CLUBS / CO-CURRICULAR / GAMES':sl.label||''));}rows.push(row);}let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');download(csv,`Grade_${g}_Timetable.csv`,'text/csv;charset=utf-8');}
 function download(content,name,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));$('classAssignmentsGrade').onchange=renderClassAssignments;
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='gradeLessonCount')renderGradeLessonCount();}));$('classAssignmentsGrade').onchange=renderClassAssignments;
 $('mainMenuAddSubjects').onclick=addSubjectsFromMainMenu;$('mainMenuSubjectName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addSubjectsFromMainMenu();}});$('registerTeacherBtn').onclick=registerTeacher;$('assignGrade').onchange=()=>{if(schoolWideMode)return;activeAssignSubject='';subjectAssignQueue=[];selectedAssignSubjects.clear();renderSubjectPicker();renderSubjectAssignPanel();save();};$('startSubjectAssignments').onclick=startSelectedSubjectAssignments;$('clearSubjectSelection').onclick=()=>{selectedAssignSubjects.clear();subjectAssignQueue=[];schoolWideGradeQueue=[];schoolWideSubject='';schoolWideMode=false;activeAssignSubject='';renderSubjectPicker();renderSubjectAssignPanel();};$('assignTeacher').onchange=()=>{};$('addGradeBtn').onclick=addCustomGrade;$('newGradeName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCustomGrade();}});$('addAssignment').onclick=addAssignment;$('clearAssignments').onclick=async()=>{if(await askConfirm('Clear assignments?','All teacher-subject assignments will be removed.','Clear assignments')){assignments=[];timetable=null;renderAll();save();showStatus('Assignments cleared.');}};
 $('addNoConsecutivePair').onclick=()=>{const a=$('noConsecutiveSubjectA').value,b=$('noConsecutiveSubjectB').value;if(!a||!b){showStatus('Select both subjects before saving the rule.','err');return;}if(String(a).trim().toLowerCase()===String(b).trim().toLowerCase()){showStatus('Choose two different subjects.','err');return;}rules.noConsecutivePairs=Array.isArray(rules.noConsecutivePairs)?rules.noConsecutivePairs:[];const exists=rules.noConsecutivePairs.some(pair=>pair.length>=2&&((String(pair[0]).trim().toLowerCase()===String(a).trim().toLowerCase()&&String(pair[1]).trim().toLowerCase()===String(b).trim().toLowerCase())||(String(pair[0]).trim().toLowerCase()===String(b).trim().toLowerCase()&&String(pair[1]).trim().toLowerCase()===String(a).trim().toLowerCase())));if(exists){showStatus('That subject-pair rule already exists.','err');return;}rules.noConsecutivePairs.push([a,b]);timetable=null;save();renderRules();showStatus(`${a} and ${b} will not be scheduled in consecutive lessons.`);};
 $('addSameTimePair').onclick=()=>{const selected=[...document.querySelectorAll('[data-same-time-subject]:checked')].map(x=>x.value);if(selected.length<2){showStatus('Select at least two subjects before saving the simultaneous rule.','err');return;}rules.sameTimePairs=Array.isArray(rules.sameTimePairs)?rules.sameTimePairs:[];const normName=x=>String(x||'').trim().toLowerCase();let added=0;for(let i=1;i<selected.length;i++){const a=selected[0],b=selected[i];const exists=rules.sameTimePairs.some(pair=>pair?.length>=2&&((normName(pair[0])===normName(a)&&normName(pair[1])===normName(b))||(normName(pair[0])===normName(b)&&normName(pair[1])===normName(a))));if(!exists){rules.sameTimePairs.push([a,b]);added++;}}if(!added){showStatus('All simultaneous links for the selected subjects already exist.','err');return;}timetable=null;save();renderRules();showStatus(`${selected.join(', ')} will be synchronized in the same lesson periods. Shared periods count once toward each grade timetable.`);};
