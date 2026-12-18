@@ -207,6 +207,16 @@ body.approval-pending #schoolApprovalBanner{display:block!important}
 body.auth-locked>header,body.auth-locked>.wrap{display:none!important}
 #schoolAuthGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:linear-gradient(135deg,#062d5c,#0876df);display:grid;place-items:center;padding:22px;font-family:Arial,Helvetica,sans-serif}
 #schoolAuthGate .auth-card{width:min(100%,540px);background:#fff;border-radius:18px;padding:26px;box-shadow:0 22px 70px #001b3d55}
+#schoolAuthGate .auth-card{position:relative;overflow:hidden}
+#schoolAuthGate .auth-loading{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(255,255,255,.94);backdrop-filter:blur(5px);text-align:center}
+#schoolAuthGate .auth-loading.hidden{display:none!important}
+#schoolAuthGate .auth-loader-ring{width:54px;height:54px;border:5px solid #dce9fa;border-top-color:#0866d9;border-right-color:#13864b;border-radius:50%;animation:rasmAuthSpin .8s linear infinite}
+#schoolAuthGate .auth-loading strong{font-size:17px;color:#073b78}
+#schoolAuthGate .auth-loading span{font-size:13px;color:#526780}
+@keyframes rasmAuthSpin{to{transform:rotate(360deg)}}
+#schoolAuthGate .auth-primary:disabled{opacity:.82!important;cursor:wait!important}
+#schoolAuthGate .auth-primary .auth-button-spinner{display:inline-block;width:17px;height:17px;margin-right:9px;vertical-align:-3px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:rasmAuthSpin .7s linear infinite}
+
 #schoolAuthGate h1{margin:0;color:#073b78;font-size:25px;text-align:center}#schoolAuthGate .auth-sub{text-align:center;color:#63758c;margin:8px 0 22px;font-size:13px}
 #schoolAuthGate .auth-tabs{display:flex;gap:8px;margin-bottom:18px}#schoolAuthGate .auth-tabs button{flex:1;background:#e8f0fb;color:#17365f}#schoolAuthGate .auth-tabs button.active{background:#073b78;color:#fff}
 #schoolAuthGate .auth-field{margin:12px 0}#schoolAuthGate .auth-field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:#17365f}#schoolAuthGate input{width:100%;padding:12px;border:1px solid #c4d2e5;border-radius:8px;font-size:14px}
@@ -652,6 +662,21 @@ header{margin:0!important}
 .dashboard-school-logo{display:block;width:64px;height:64px;max-width:64px;object-fit:contain;padding:4px;border-radius:9px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.55);flex:0 0 64px}
 .dashboard-school-logo[hidden]{display:none!important}
 @media(max-width:600px){.dashboard-top-header{align-items:flex-start}.dashboard-header-identity{gap:7px}.dashboard-school-logo{width:48px;height:48px;max-width:48px;flex-basis:48px}}
+
+/* FINAL MOBILE BUTTON SIZE — readable labels and generous touch targets. */
+@media(max-width:760px){
+  button,.btn,input[type="button"],input[type="submit"],input[type="reset"]{
+    min-height:52px!important;padding:13px 16px!important;font-size:17px!important;
+    line-height:1.3!important;font-weight:800!important;
+  }
+  .sidebar .tabs>.tab{min-height:52px!important;padding:10px 9px!important;gap:9px!important}
+  .sidebar .tabs>.tab span:last-child{font-size:15px!important;line-height:1.25!important}
+  .sidebar .nav-icon{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:18px!important}
+  .sidebar .help-menu>summary{min-height:50px!important;font-size:15px!important}
+  .sidebar .help-menu-items button{min-height:48px!important;font-size:14px!important}
+  #schoolAuthGate .auth-primary{min-height:56px!important;font-size:17px!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -825,6 +850,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 
 <div aria-live="polite" id="schoolAuthGate">
 <div class="auth-card">
+<div class="auth-loading hidden" id="authLoading" role="status" aria-live="polite">
+  <div class="auth-loader-ring" aria-hidden="true"></div>
+  <strong id="authLoadingTitle">Signing you in securely…</strong>
+  <span id="authLoadingText">Connecting to your school workspace. Please wait.</span>
+</div>
 <h1>RASM 360 TIMETABLE PRO</h1>
 <div class="auth-sub">School registration and secure access</div>
 <div class="auth-tabs" id="authTabs"><button class="active" id="showLogin" type="button">School Login</button><button id="showRegister" type="button">Register School</button></div>
@@ -2953,7 +2983,33 @@ function setSchoolWorkspace(school,user,paymentApproved){
 }
 function showMessage(text,type='info'){msg.textContent=text;msg.className='auth-message '+type;}
 function clearMessage(){msg.textContent='';msg.className='auth-message';}
-function setBusy(busy){document.querySelectorAll('#schoolAuthGate button[type="submit"]').forEach(b=>{b.disabled=busy;b.style.opacity=busy?'.65':'1';});}
+function setBusy(busy){
+ const loading=document.getElementById('authLoading');
+ const title=document.getElementById('authLoadingTitle');
+ const detail=document.getElementById('authLoadingText');
+ const activeForm=document.querySelector('#schoolLoginForm:not(.hidden)')||document.querySelector('#schoolRegisterForm:not(.hidden)');
+ const activeButton=activeForm?.querySelector('button[type="submit"]');
+ document.querySelectorAll('#schoolAuthGate button[type="submit"]').forEach(button=>{
+  button.disabled=busy;button.setAttribute('aria-busy',busy?'true':'false');
+ });
+ if(busy){
+  if(loading){
+   const isLogin=activeForm?.id==='schoolLoginForm';
+   title.textContent=isLogin?'Signing you in securely…':'Submitting your school registration…';
+   detail.textContent=isLogin?'Verifying your account and preparing your school workspace. Please wait.':'Saving your school details and preparing your account. Please wait.';
+   loading.classList.remove('hidden');
+  }
+  if(activeButton){
+   if(!activeButton.dataset.originalLabel)activeButton.dataset.originalLabel=activeButton.textContent.trim();
+   activeButton.innerHTML='<span class="auth-button-spinner" aria-hidden="true"></span>Please wait…';
+  }
+ }else{
+  if(loading)loading.classList.add('hidden');
+  document.querySelectorAll('#schoolAuthGate button[type="submit"]').forEach(button=>{
+   if(button.dataset.originalLabel)button.textContent=button.dataset.originalLabel;
+  });
+ }
+}
 function showLogin(){loginForm.classList.remove('hidden');registerForm.classList.add('hidden');pendingActions.classList.add('hidden');document.getElementById('showLogin').classList.add('active');document.getElementById('showRegister').classList.remove('active');clearMessage();}
 function showRegister(){registerForm.classList.remove('hidden');loginForm.classList.add('hidden');pendingActions.classList.add('hidden');document.getElementById('showRegister').classList.add('active');document.getElementById('showLogin').classList.remove('active');clearMessage();}
 function lockApp(){document.body.classList.add('auth-locked');gate.style.display='grid';}
